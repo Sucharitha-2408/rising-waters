@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}AquaShield - Flood Prediction System{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in">
+    <!-- Hero Section -->
+    <div class="hero-section glass-card mb-5">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-10">
+                <span class="badge bg-info-subtle text-info mb-3 px-3 py-2 fs-6 rounded-pill">
+                    <i class="fas fa-microchip me-1"></i> AI & Meteorological Model
+                </span>
+                <h1 class="hero-title">Predict Flood Risks Before They Happen</h1>
+                <p class="text-secondary fs-5 mb-4 mx-auto" style="max-width: 700px;">
+                    AquaShield utilizes advanced supervised machine learning algorithms trained on historical weather datasets to assess risk probability, giving you real-time data to prepare.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/predict" class="btn btn-accent px-4 py-3 fs-5">
+                        <i class="fas fa-bolt me-2"></i> Start Risk Prediction
+                    </a>
+                    <a href="/dashboard" class="btn btn-outline-light px-4 py-3 fs-5" style="border-radius: 10px;">
+                        <i class="fas fa-chart-line me-2"></i> View Analytics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="glass-card text-center">
+                <div class="text-info mb-3">
+                    <i class="fas fa-database fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-1">{{ prediction_count }}</h3>
+                <p class="text-secondary small mb-0">Total System Predictions</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center">
+                <div class="text-success mb-3">
+                    <i class="fas fa-cloud-showers-heavy fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-1">{{ avg_annual_pred }} mm</h3>
+                <p class="text-secondary small mb-0">Avg Predicted Rainfall</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center">
+                <div class="text-warning mb-3">
+                    <i class="fas fa-cogs fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-1">{{ best_algorithm }}</h3>
+                <p class="text-secondary small mb-0">Best Trained Model</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center">
+                <div class="text-danger mb-3">
+                    <i class="fas fa-bullseye fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-1">{{ best_accuracy }}%</h3>
+                <p class="text-secondary small mb-0">Model Accuracy</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Overview -->
+    <div class="glass-card py-5">
+        <h2 class="text-center mb-5 fw-bold">How the Meteorological Model Works</h2>
+        <div class="row g-4 px-3">
+            <div class="col-md-4">
+                <div class="p-3 text-center">
+                    <div class="mb-3" style="font-size: 2.5rem; color: #06b6d4;">
+                        <i class="fas fa-cloud-sun-rain"></i>
+                    </div>
+                    <h4>Rainfall Profile</h4>
+                    <p class="text-secondary small">Analyzes the total annual accumulation alongside monthly distributions to identify critical water saturation thresholds.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 text-center">
+                    <div class="mb-3" style="font-size: 2.5rem; color: #a5b4fc;">
+                        <i class="fas fa-eye-slash"></i>
+                    </div>
+                    <h4>Atmospheric Clarity</h4>
+                    <p class="text-secondary small">Integrates cloud visibility percentage to assess storm-front density and atmospheric pressure trends.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 text-center">
+                    <div class="mb-3" style="font-size: 2.5rem; color: #fb7185;">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <h4>Temp & Humidity</h4>
+                    <p class="text-secondary small">Evaluates thermal gradients and water vapor saturation indices to identify evaporation and condensation levels.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}AquaShield - Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="container animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0"><i class="fas fa-chart-pie me-2 text-info"></i>System Analytics & Performance</h2>
+        <div>
+            <span class="badge bg-secondary px-3 py-2">Last Updated: Today</span>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="glass-card d-flex align-items-center">
+                <div class="text-info fs-1 me-4">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-1">{{ total_predictions }}</h4>
+                    <p class="text-secondary small mb-0">Total Form Submissions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card d-flex align-items-center">
+                <div class="text-success fs-1 me-4">
+                    <i class="fas fa-award"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-1">{{ best_algorithm }}</h4>
+                    <p class="text-secondary small mb-0">Deployed Algorithm</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card d-flex align-items-center">
+                <div class="text-warning fs-1 me-4">
+                    <i class="fas fa-gauge-high"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-1">{{ best_accuracy }}%</h4>
+                    <p class="text-secondary small mb-0">Model Accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-pills mb-4 gap-2 justify-content-center" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link nav-link-custom active" id="predictions-tab" data-bs-toggle="tab" data-bs-target="#predictions" type="button" role="tab"><i class="fas fa-clock-rotate-left me-1"></i> Prediction Insights</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link nav-link-custom" id="model-tab" data-bs-toggle="tab" data-bs-target="#model" type="button" role="tab"><i class="fas fa-brain me-1"></i> Model Performance</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link nav-link-custom" id="eda-tab" data-bs-toggle="tab" data-bs-target="#eda" type="button" role="tab"><i class="fas fa-magnifying-glass-chart me-1"></i> Exploratory Data Analysis</button>
+        </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="dashboardTabsContent">
+        <!-- TAB 1: Prediction Insights -->
+        <div class="tab-pane fade show active" id="predictions" role="tabpanel">
+            <div class="row g-4">
+                <!-- Risk Level Distribution (Chart.js or styled indicator cards) -->
+                <div class="col-md-5">
+                    <div class="glass-card h-100">
+                        <h5 class="mb-4 text-light"><i class="fas fa-pie-chart me-2 text-info"></i>Risk Distribution (Form Records)</h5>
+                        <div class="d-flex flex-column gap-3 justify-content-center h-100">
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary small">Safe / Low Risk</span>
+                                    <strong class="text-success">{{ risk_dist.Safe }} records</strong>
+                                </div>
+                                <div class="progress progress-custom">
+                                    <div class="progress-bar bg-success" style="width: {{ (risk_dist.Safe / (total_predictions or 1) * 100) }}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary small">Moderate Risk</span>
+                                    <strong class="text-warning">{{ risk_dist.Moderate }} records</strong>
+                                </div>
+                                <div class="progress progress-custom">
+                                    <div class="progress-bar bg-warning" style="width: {{ (risk_dist.Moderate / (total_predictions or 1) * 100) }}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-secondary small">High Risk / Flood Likely</span>
+                                    <strong class="text-danger">{{ risk_dist.High }} records</strong>
+                                </div>
+                                <div class="progress progress-custom">
+                                    <div class="progress-bar bg-danger" style="width: {{ (risk_dist.High / (total_predictions or 1) * 100) }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Predictions List -->
+                <div class="col-md-7">
+                    <div class="glass-card h-100">
+                        <h5 class="mb-4 text-light"><i class="fas fa-list-ol me-2 text-info"></i>Recent Prediction Log</h5>
+                        {% if recent_predictions %}
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Rainfall</th>
+                                        <th>Confidence</th>
+                                        <th>Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in recent_predictions %}
+                                    <tr>
+                                        <td class="small text-secondary">{{ row.timestamp.split()[1] if ' ' in row.timestamp else row.timestamp }}</td>
+                                        <td>{{ row.annual_rainfall }} mm</td>
+                                        <td>{{ (row.probability * 100) | round(1) }}%</td>
+                                        <td>
+                                            {% if row.risk_level == 'Safe' %}
+                                            <span class="badge bg-success">Safe</span>
+                                            {% elif row.risk_level == 'Moderate' %}
+                                            <span class="badge bg-warning text-dark">Moderate</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">High</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-secondary">
+                            <i class="fas fa-info-circle mb-2 fs-3"></i>
+                            <p class="mb-0">No prediction history saved yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Model Performance -->
+        <div class="tab-pane fade" id="model" role="tabpanel">
+            <div class="row g-4">
+                <!-- Metrics Table -->
+                <div class="col-md-6">
+                    <div class="glass-card h-100">
+                        <h5 class="mb-4 text-light"><i class="fas fa-table me-2 text-info"></i>Algorithm Benchmark Comparison</h5>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for name, metrics in model_comparison.items() %}
+                                    <tr {% if name == best_algorithm %}class="table-active border-info" style="background: rgba(6, 182, 212, 0.05) !important;"{% endif %}>
+                                        <td>
+                                            <strong>{{ name }}</strong>
+                                            {% if name == best_algorithm %}
+                                            <span class="badge bg-info text-dark ms-1" style="font-size: 0.65rem;">Deployed</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ (metrics.accuracy * 100) | round(2) }}%</td>
+                                        <td>{{ (metrics.precision * 100) | round(2) }}%</td>
+                                        <td>{{ (metrics.recall * 100) | round(2) }}%</td>
+                                        <td>{{ (metrics.f1_score * 100) | round(2) }}%</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-secondary small mt-3">
+                            <i class="fas fa-info-circle me-1 text-info"></i> All models trained using fixed seed initialization. Scaling performed using StandardScaler. Split ratio: 80% Train, 20% Test.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Feature Importance Chart -->
+                <div class="col-md-6">
+                    <div class="glass-card text-center h-100">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-key me-2 text-info"></i>Feature Importance Metrics</h5>
+                        <img src="{{ url_for('static', filename='images/feature_importance.png') }}" class="img-fluid rounded" alt="Feature Importance Matrix">
+                    </div>
+                </div>
+
+                <!-- ROC Curve -->
+                <div class="col-md-6">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-bezier-curve me-2 text-info"></i>ROC Curves Comparison</h5>
+                        <img src="{{ url_for('static', filename='images/roc_curve.png') }}" class="img-fluid rounded" alt="ROC Curve Matrix">
+                    </div>
+                </div>
+
+                <!-- Confusion Matrix -->
+                <div class="col-md-6">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-border-all me-2 text-info"></i>Confusion Matrix (Best Model)</h5>
+                        <img src="{{ url_for('static', filename='images/confusion_matrix_best.png') }}" class="img-fluid rounded" alt="Confusion Matrix">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Exploratory Data Analysis -->
+        <div class="tab-pane fade" id="eda" role="tabpanel">
+            <div class="row g-4">
+                <!-- Correlation Matrix -->
+                <div class="col-md-12">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-grid-3x3 me-2 text-info"></i>Correlation Matrix (Atmospheric Variables)</h5>
+                        <img src="{{ url_for('static', filename='images/correlation_matrix.png') }}" class="img-fluid rounded" style="max-height: 600px;" alt="Correlation Matrix">
+                    </div>
+                </div>
+
+                <!-- Rainfall Analysis -->
+                <div class="col-md-7">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-droplet me-2 text-info"></i>Monthly Average Rain Profiles</h5>
+                        <img src="{{ url_for('static', filename='images/monthly_rainfall_analysis.png') }}" class="img-fluid rounded" alt="Monthly Rainfall Average">
+                    </div>
+                </div>
+
+                <!-- Flood Distribution -->
+                <div class="col-md-5">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-signal me-2 text-info"></i>Dataset Flood Balance Profile</h5>
+                        <img src="{{ url_for('static', filename='images/flood_distribution.png') }}" class="img-fluid rounded" alt="Flood Balance">
+                    </div>
+                </div>
+
+                <!-- Distribution Plots -->
+                <div class="col-md-12">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-chart-simple me-2 text-info"></i>Annual Rainfall, Temp & Humidity Distributions</h5>
+                        <img src="{{ url_for('static', filename='images/distributions.png') }}" class="img-fluid rounded" alt="Distributions Matrix">
+                    </div>
+                </div>
+
+                <!-- Missing Values Heatmap -->
+                <div class="col-md-6">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-shield me-2 text-info"></i>Missing Values Verification Heatmap</h5>
+                        <img src="{{ url_for('static', filename='images/missing_values_heatmap.png') }}" class="img-fluid rounded" alt="Missing values">
+                    </div>
+                </div>
+
+                <!-- Pair plot -->
+                <div class="col-md-6">
+                    <div class="glass-card text-center">
+                        <h5 class="mb-3 text-light text-start"><i class="fas fa-chart-network me-2 text-info"></i>Pair Plots (Selected Key Attributes)</h5>
+                        <img src="{{ url_for('static', filename='images/pair_plot.png') }}" class="img-fluid rounded" alt="Feature Pair plots">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

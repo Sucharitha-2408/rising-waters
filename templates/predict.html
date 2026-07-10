@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}AquaShield - Run Prediction{% endblock %}
+
+{% block content %}
+<!-- Loading Spinner Overlay -->
+<div id="loading-overlay" class="loading-overlay">
+    <div class="text-center">
+        <div class="spinner-custom mb-3 mx-auto"></div>
+        <h4 class="text-light">Processing Meteorological Models...</h4>
+        <p class="text-secondary small">Evaluating atmosphere stability indices</p>
+    </div>
+</div>
+
+<div class="container animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="mb-4 fw-bold text-center"><i class="fas fa-calculator me-2 text-info"></i>Assess Regional Flood Risk</h2>
+            <p class="text-secondary text-center mb-5">Fill in the weather details manually, or select one of the atmospheric profiles below to instantly auto-fill the parameters.</p>
+            
+            <!-- Preset Profiles -->
+            <div class="row g-3 mb-5">
+                {% for preset in presets %}
+                <div class="col-md-4">
+                    <div class="preset-card text-center" 
+                         data-values='{{ preset["values"] | tojson }}'
+                         data-cloud="{{ preset.cloud }}"
+                         data-temp="{{ preset.temp }}"
+                         data-humidity="{{ preset.humidity }}">
+                        <div class="text-info mb-2">
+                            <i class="fas fa-cloud-showers-water fs-3"></i>
+                        </div>
+                        <h6 class="mb-1 text-light">{{ preset.name }}</h6>
+                        <span class="text-secondary small">Click to apply preset</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Main Input Form -->
+            <div class="glass-card mb-5">
+                <form id="predict-form">
+                    <h5 class="mb-4 text-info border-bottom pb-2"><i class="fas fa-cloud-rain me-2"></i>1. Monthly Rainfall Parameters (mm)</h5>
+                    <div class="row g-3 mb-4">
+                        {% for month in ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+                        <div class="col-6 col-md-3">
+                            <label for="{{ month }}_Rainfall" class="form-label form-label-custom">{{ month }} Rainfall</label>
+                            <input type="number" step="any" min="0" class="form-control form-control-custom monthly-rain" id="{{ month }}_Rainfall" name="{{ month }}_Rainfall" required placeholder="0.0">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <h5 class="mb-4 text-info border-bottom pb-2"><i class="fas fa-wind me-2"></i>2. General Climate Metrics</h5>
+                    <div class="row g-3 mb-5">
+                        <div class="col-md-3">
+                            <label for="Annual_Rainfall" class="form-label form-label-custom">Annual Rainfall (mm)</label>
+                            <input type="number" step="any" min="0" class="form-control form-control-custom" id="Annual_Rainfall" name="Annual_Rainfall" readonly placeholder="Auto-calculated">
+                            <span class="text-secondary small">Sum of monthly columns</span>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="Cloud_Visibility" class="form-label form-label-custom">Cloud Visibility (%)</label>
+                            <input type="number" step="any" min="0" max="100" class="form-control form-control-custom" id="Cloud_Visibility" name="Cloud_Visibility" required placeholder="e.g. 75">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="Temperature" class="form-label form-label-custom">Average Temperature (°C)</label>
+                            <input type="number" step="any" class="form-control form-control-custom" id="Temperature" name="Temperature" required placeholder="e.g. 26.5">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="Humidity" class="form-label form-label-custom">Relative Humidity (%)</label>
+                            <input type="number" step="any" min="0" max="100" class="form-control form-control-custom" id="Humidity" name="Humidity" required placeholder="e.g. 68">
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-accent btn-lg px-5 py-3">
+                            <i class="fas fa-cogs me-2"></i> Run Risk Prediction Model
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Dynamic Result Card -->
+            <div id="result-container" style="display: none;" class="mb-5">
+                <div id="result-card" class="glass-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center border-md-end mb-4 mb-md-0">
+                            <h5 class="text-secondary mb-2">PREDICTION STATUS</h5>
+                            <h2 id="result-flood" class="fw-bold mb-3">Checking...</h2>
+                            
+                            <div class="mb-2">
+                                <span class="text-secondary">Confidence Level:</span>
+                                <strong id="result-probability" class="text-light">0.0%</strong>
+                            </div>
+                            
+                            <div class="progress progress-custom mb-3 mx-auto" style="max-width: 300px;">
+                                <div id="result-prob-bar" class="progress-bar progress-bar-cyan" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            
+                            <div>
+                                <span class="text-secondary me-2">Severity Classification:</span>
+                                <span id="result-risk" class="badge">Safe</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 ps-md-4">
+                            <h5 class="text-light mb-3"><i class="fas fa-shield-halved me-2 text-info"></i>Recommended Actions</h5>
+                            <ul id="result-recommendation" class="text-secondary small">
+                                <li>No recommendations generated yet.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
